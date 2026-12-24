@@ -33,3 +33,8 @@ export function precheckFile(file: File, config: UploadConfig | null): string | 
   }
   return null;
 }
+
+/** "270 ms" under a second, "7.5 s" above. */
+export function formatMs(ms: number): string {
+  return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`;
+}

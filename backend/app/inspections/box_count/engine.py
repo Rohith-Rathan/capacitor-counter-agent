@@ -85,11 +85,17 @@ class BoxCountEngine:
             mark = time.perf_counter()  # drawing is not charged to the next step
 
         dets = yolo_detections(self._counter, rgb) if self._yolo_primary else []
+        if self._yolo_primary:
+            n = self._settings.expected_quantity
+            add(10, lap(), f"{len(dets)} capacitors detected",
+                f"Green circles are the capacitors YOLO found on the {self._counter.device} (confidence at least "
+                f"{self._counter.min_score:.2f}); {n} are expected. Weaker detections are ignored.",
+                lambda: viz.draw_circles(rgb, dets))
         grid = (yolo_grid(dets, layout) if self._yolo_primary else None) or fit_grid(rgb, layout, grid_hint)  # YOLO centres first
         add(5, lap(), "Grid found" if grid else "No grid found",
             f"Cell pitch {grid.px:.0f} × {grid.py:.0f} px. Red dots are the 50 cell centres, the amber frame is the box." if grid else
             "Capacitor tops are not clearly whiter than the gaps between cells, so this is not a neat 5×10 layout "
-            "(green = what OpenCV treats as a capacitor top). Steps 6 and 7 are skipped.",
+            "(green = what OpenCV treats as a capacitor top). Measuring and classifying are skipped.",
             lambda: viz.draw_grid(rgb, grid, layout))
         cells: list[Cell] = []
         box = None
@@ -102,7 +108,7 @@ class BoxCountEngine:
                 grid = refit_grid(grid, circles, layout)  # sub-pixel origin and pitch, so mm are not +-1 px off
             found = sum(c is not None for c in circles)
             add(6, lap(), f"{found} of {len(circles)} circles found",
-                "Green circles are what OpenCV measured. A cell with no circle is empty or too tangled to measure.",
+                f"Green circles are what {'YOLO' if self._yolo_primary else 'OpenCV'} found. A cell with no circle is empty or too tangled to measure.",
                 lambda: viz.draw_circles(rgb, circles))
             cells = build_cells(grid, circles, layout, lim)
             counts = {s: sum(c.status == s for c in cells) for s in viz.CELL_COLOUR}

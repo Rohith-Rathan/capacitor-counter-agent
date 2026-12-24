@@ -27,6 +27,10 @@ class YoloCounter:
         self._segmenter = segmenter
         self.min_score = min_score
 
+    @property
+    def device(self) -> str:
+        return self._segmenter.device
+
     def detect(self, rgb: np.ndarray) -> list[Instance]:
         """Every capacitor body YOLO sees, including low-confidence ones (those are not counted)."""
         return [i for i in self._segmenter.segment(rgb) if i.cls == CAPACITOR_BODY]
@@ -116,6 +120,7 @@ def load_counter(weights: Path, imgsz: int, thresholds: BoxThresholds) -> YoloCo
     """None (cross-check off) when ultralytics or the weights are missing or broken; never raises."""
     try:
         segmenter = YoloSegmenter.from_thresholds(weights, imgsz, thresholds)
+        segmenter.segment(np.full((imgsz // 2, imgsz // 2, 3), 255, np.uint8))  # first GPU call is slow: pay it at startup
     except PipelinePending as exc:
         log.warning("YOLO cross-check off: %s", exc)
         return None

@@ -114,7 +114,8 @@ class CapacitorEngine:
             out.append(viz.Stage(6, round(tr.ocr_ms, 1),
                                  f"{len(tr.lines)} text lines, {tr.passes} pass{'' if tr.passes == 1 else 'es'}, "
                                  f"rotated {tr.rotation}°",
-                                 "Green boxes are the text OCR found." + (f" Read: {texts}." if texts else
+                                 f"OCR ran on the {getattr(self._ocr, 'device', 'CPU')}. Green boxes are the text it found."
+                                 + (f" Read: {texts}." if texts else
                                                                           " It found no text at all."),
                                  viz.draw_lines(tr.ocr_image, tr.lines) if tr.ocr_image is not None else None))
             if tr.parsed:

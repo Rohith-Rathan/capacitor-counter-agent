@@ -37,6 +37,12 @@ class YoloSegmenter:
         floor = min(thresholds.detection.instance_ambiguous_floor, thresholds.detection.box_min_score)
         return cls(weights, imgsz, floor)
 
+    @property
+    def device(self) -> str:
+        """Where inference runs. Ultralytics picks the device on the first predict (model.device stays 'cpu'), so ask the predictor after warm-up."""
+        device = getattr(getattr(self._model, "predictor", None), "device", None)
+        return "GPU" if getattr(device, "type", "cpu") == "cuda" else "CPU"
+
     def segment(self, rgb: np.ndarray) -> list[Instance]:
         height, width = rgb.shape[:2]
         bgr = np.ascontiguousarray(rgb[:, :, ::-1])

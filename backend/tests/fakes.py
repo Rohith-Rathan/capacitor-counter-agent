@@ -150,7 +150,7 @@ def box_png(**scene) -> bytes:
 
 def box_ready_state(settings: BoxCountSettings | None = None, engine=None) -> PipelineState:
     """Real BoxCountEngine by default; pass `engine` to inject a failing one."""
-    settings = settings or BoxCountSettings()
+    settings = settings or BoxCountSettings(detector="opencv")
     thresholds = load_box_thresholds(settings.thresholds_path)
     state = PipelineState(name="box_count")
     state.engine = engine or BoxCountEngine(settings, thresholds)

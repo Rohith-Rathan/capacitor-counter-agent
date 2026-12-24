@@ -51,6 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--batch", type=int, default=2)
     ap.add_argument("--device", default="cpu", help="cpu, or a CUDA index such as 0")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--mask-ratio", type=int, default=4, help="mask supervision is imgsz/ratio; 8 cuts GPU memory ~4x (4 GB cards)")
     ap.add_argument("--patience", type=int, default=30, help="stop after this many epochs without improvement")
     ap.add_argument("--name", default="box_seg")
     ap.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
@@ -70,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     settings.update({"sync": False})  # no anonymous analytics upload from this machine
     model = YOLO(args.model)
     results = model.train(data=str(args.data), imgsz=args.imgsz, epochs=args.epochs, batch=args.batch,
-                          device=args.device, workers=args.workers, patience=args.patience,
+                          device=args.device, workers=args.workers, patience=args.patience, mask_ratio=args.mask_ratio,
                           project=str(args.runs_dir), name=args.name, exist_ok=True, plots=True)
     best = Path(results.save_dir) / "weights" / "best.pt"
     print(f"\nbest weights: {best}")

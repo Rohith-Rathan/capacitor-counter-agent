@@ -3,6 +3,11 @@
 # build already installed here (pip check will still report that one as missing; that is expected):
 #   py -3.12 -m venv .venv
 #   .venv\Scripts\python -m pip install --no-deps -r requirements.txt
+# GPU OCR (Windows, NVIDIA, driver supporting CUDA 11.8+): replace paddlepaddle with the GPU build and add the CUDA runtime.
+# ocr.py picks the GPU automatically and falls back to CPU, so CPU hosts (e.g. Render) keep the lines below as they are:
+#   pip uninstall -y paddlepaddle
+#   pip install --no-deps paddlepaddle-gpu==3.3.1 -i https://www.paddlepaddle.org.cn/packages/stable/cu118/
+#   pip install --no-deps nvidia-cuda-runtime-cu11 nvidia-cublas-cu11 "nvidia-cudnn-cu11==8.9.*"
 # Ultralytics is AGPL-3.0: commercial use needs a paid licence. It is only imported when YOLO is used
 # (BOX_DETECTOR=yolo or CAP_LOCATOR_MODE=yolo).
 

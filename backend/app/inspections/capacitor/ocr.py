@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 from typing import Protocol
 
 import cv2
@@ -16,17 +18,29 @@ class OcrEngine(Protocol):
     def read(self, rgb: np.ndarray) -> list[OcrLine]: ...
 
 
+def _add_cuda_dlls() -> None:
+    """Put the pip-installed CUDA runtime (nvidia-*-cu11 wheels) on PATH: the Windows Paddle GPU wheel does not bundle it."""
+    for base in (Path(sys.prefix) / "Lib" / "site-packages" / "nvidia", Path(sys.prefix) / "lib" / "site-packages" / "nvidia"):
+        for bin_dir in base.glob("*/bin"):
+            os.environ["PATH"] = f"{bin_dir}{os.pathsep}{os.environ['PATH']}"
+
+
 class PaddleOcrEngine:
-    """CPU PaddleOCR. Models are loaded once. Not thread-safe: callers serialise access."""
+    """PaddleOCR on the GPU when Paddle has CUDA, else CPU. Models are loaded once. Not thread-safe: callers serialise access."""
 
     def __init__(self, settings: CapacitorSettings):
         os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
+        _add_cuda_dlls()
         try:
-            from paddleocr import PaddleOCR
+            from paddleocr import PaddleOCR  # before paddle: it imports torch, which cannot load after paddle's DLLs
+            import paddle
         except ImportError as exc:
             raise PipelinePending(["paddleocr_package"], "paddleocr is not installed.") from exc
+        gpu = paddle.device.is_compiled_with_cuda() and paddle.device.cuda.device_count() > 0
+        self.device = "GPU" if gpu else "CPU"
         try:
             self._ocr = PaddleOCR(
+                device="gpu:0" if gpu else "cpu",
                 use_doc_orientation_classify=False,
                 use_doc_unwarping=False,
                 use_textline_orientation=True,
@@ -38,6 +52,7 @@ class PaddleOcrEngine:
             )
         except Exception as exc:  # model download/load failure -> pending, not a crash
             raise PipelinePending(["ocr_models"], f"OCR models could not be loaded: {exc}") from exc
+        self.read(np.full((256, 256, 3), 255, np.uint8))  # first GPU call costs ~4 s; pay it at startup, not on the first request
 
     def read(self, rgb: np.ndarray) -> list[OcrLine]:
         bgr = np.ascontiguousarray(rgb[:, :, ::-1])  # PaddleOCR expects OpenCV (BGR) arrays

@@ -48,9 +48,9 @@ npm run dev
 ```
 Open http://localhost:5173. Health check: http://127.0.0.1:8000/api/health. API docs: http://127.0.0.1:8000/docs.
 
-Run the box count with YOLO finding the capacitors and OpenCV judging the grid:
+The box count uses YOLO to find the capacitors and OpenCV to judge the grid by default. To run it with OpenCV only:
 ```powershell
-$env:BOX_DETECTOR = "yolo"
+$env:BOX_DETECTOR = "opencv"
 .venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -77,8 +77,8 @@ Box count:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `BOX_DETECTOR` | `opencv` | `yolo` = YOLO centres build the grid and find the capacitors; fails to `pending` if weights do not load |
-| `BOX_SEGMENTER_WEIGHTS` | `models/box_segmenter.pt` | YOLO segmentation weights |
+| `BOX_DETECTOR` | `yolo` | `yolo` = YOLO centres build the grid and find the capacitors; the pipeline stays `pending` if the weights do not load. `opencv` = no YOLO |
+| `BOX_SEGMENTER_WEIGHTS` | `models/box_segmenter_v2.pt` | YOLO segmentation weights |
 | `BOX_EXPECTED_QUANTITY` | `50` | Must equal the 5 × 10 grid |
 | `BOX_IMGSZ` | `1280` | YOLO input size (must match training) |
 | `BOX_THRESHOLDS_PATH` | `config/box_count.thresholds.json` | Tolerances in mm |

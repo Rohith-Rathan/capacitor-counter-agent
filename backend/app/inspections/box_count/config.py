@@ -12,7 +12,7 @@ from pathlib import Path
 from app.core.config import BACKEND_DIR, ConfigError
 
 DEFAULT_BOX_THRESHOLDS_PATH = BACKEND_DIR / "config" / "box_count.thresholds.json"
-DEFAULT_BOX_WEIGHTS = BACKEND_DIR / "models" / "box_segmenter.pt"
+DEFAULT_BOX_WEIGHTS = BACKEND_DIR / "models" / "box_segmenter_v2.pt"
 
 MAX_EXPECTED_QUANTITY = 1000  # sanity bound, not a business rule
 MAX_IMGSZ = 4096
@@ -32,7 +32,7 @@ class BoxCountSettings:
     allowed_formats: tuple[str, ...] = ("jpeg", "png", "webp")
     thresholds_path: Path = DEFAULT_BOX_THRESHOLDS_PATH
     weights_path: Path = DEFAULT_BOX_WEIGHTS  # read only by the YOLO detector / cross-check
-    detector: str = "opencv"  # "yolo" = YOLO finds the capacitors and OpenCV's grid judges them; BOX_DETECTOR
+    detector: str = "yolo"  # YOLO finds the capacitors and OpenCV's grid judges them; BOX_DETECTOR=opencv turns YOLO off
     yolo_crosscheck: bool = True  # on when the weights load; BOX_YOLO_CROSSCHECK=0 turns it off
 
     def __post_init__(self) -> None:

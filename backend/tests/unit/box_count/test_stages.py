@@ -15,12 +15,12 @@ def _image(rgb):
     return ValidatedImage(rgb=rgb, width=rgb.shape[1], height=rgb.shape[0], format="png")
 
 
-def test_trace_gives_steps_5_to_10_with_pictures_and_times():
+def test_trace_gives_steps_5_to_9_with_pictures_and_times():
     out = _engine().inspect(_image(box_scene()), trace=True)
-    assert [s.step for s in out.stages] == [5, 6, 7, 8, 9, 10]
+    assert [s.step for s in out.stages] == [5, 6, 7, 8, 9]
     assert all(s.ms >= 0 for s in out.stages)
     assert all(out.stages[i].image is not None for i in (0, 1, 2, 3))  # grid, circles, cells, reliability
-    assert out.stages[4].image is None and out.stages[5].headline == "Off"  # verdict has no picture; no YOLO counter
+    assert out.stages[4].image is None  # verdict has no picture
 
 
 def test_no_trace_records_nothing():

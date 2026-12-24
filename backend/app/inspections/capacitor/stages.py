@@ -19,12 +19,12 @@ STEP_INFO = {
                                 "yolo mode crops it with a YOLO detector."),
     5: ("Prepare the crop", "_roi in engine.py adds a margin, upscales to at least 640 px and boosts contrast "
                             "(detector crops only)."),
-    6: ("First OCR read", "PaddleOcrEngine in ocr.py reads all the text; if no MFD is found it rotates the image "
-                          "90, 180 and 270 degrees and reads again while time remains."),
+    6: ("First OCR read", "PaddleOcrEngine in ocr.py reads all the text on the GPU (CPU if no CUDA); if no MFD is "
+                          "found it rotates the image 90, 180 and 270 degrees and reads again while time remains."),
     7: ("Parse the MFD", "parse_lines in parser.py keeps only a number attached to a capacitance unit (MFD, UF); "
                         "voltage, dates and reference numbers are ignored."),
     8: ("Zoom confirm", "_zoom_confirm in engine.py re-reads each value from a zoomed crop of the original-resolution "
-                       "pixels; a value is trusted only if the second read agrees."),
+                       "pixels (same OCR device); a value is trusted only if the second read agrees."),
     9: ("Decide", "decide in decision.py applies ordered rules, first match wins; an uncertain reading can never "
                   "become PASS."),
 }

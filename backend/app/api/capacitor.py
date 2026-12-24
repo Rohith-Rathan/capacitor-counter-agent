@@ -45,15 +45,15 @@ def build_capacitor_state(settings: CapacitorSettings) -> PipelineState:
 
 
 def _stage_cards(validated, validate_ms: float, stages) -> list[StageCard]:
-    """Steps 3-9 as cards. Step 3 (validate_image) runs here, before the engine, so it is built here."""
+    """Cards numbered from 1 (engine steps 3-9 shown as 1-7). Step 3 (validate_image) runs here, before the engine."""
     title, detail = STEP_INFO[3]
     first = StageCard(
-        step=3, title=title, detail=detail, time_ms=round(validate_ms, 1),
+        step=1, title=title, detail=detail, time_ms=round(validate_ms, 1),
         headline=f"{validated.rgb.shape[1]} × {validated.rgb.shape[0]} px, {validated.format}",
         observation=f"Working image is {validated.scale:.0%} of the original size; the original is kept for the "
-                    "zoomed re-read in step 8.",
+                    "zoomed re-read in step 6.",
         image=to_data_url(thumb(validated.rgb)[0]))
-    return [first] + [StageCard(step=s.step, title=s.title, detail=s.detail, time_ms=s.ms, headline=s.headline,
+    return [first] + [StageCard(step=s.step - 2, title=s.title, detail=s.detail, time_ms=s.ms, headline=s.headline,
                                 observation=s.observation, image=None if s.image is None else to_data_url(s.image))
                       for s in stages]
 

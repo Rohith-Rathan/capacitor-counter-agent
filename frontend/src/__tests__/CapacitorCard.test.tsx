@@ -32,6 +32,7 @@ describe("CapacitorCard results", () => {
     await analyse();
     expect(await screen.findByRole("status", { name: /status: PASS/i })).toBeInTheDocument();
     expect(screen.getByTestId("detected-value")).toHaveTextContent("2.25 MFD");
+    expect(screen.getByTestId("analysis-time")).toHaveTextContent("1.2 s"); // processing_ms 1234
     expect(screen.getByTestId("confidence")).toHaveTextContent("0.97");
     expect(screen.getByTestId("reason")).toHaveTextContent(/matches the expected/);
     expect(screen.getByTestId("command-panel")).toHaveTextContent("PROCEED");

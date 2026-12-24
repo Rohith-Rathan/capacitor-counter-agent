@@ -28,7 +28,8 @@ def post(client, data=None):
 
 
 @pytest.fixture
-def client(make_client, thresholds):
+def client(make_client, thresholds, monkeypatch):
+    monkeypatch.setenv("BOX_DETECTOR", "opencv")  # the engine here is the OpenCV one; the default is yolo
     return make_client(pending_state(thresholds), box_state=box_ready_state())
 
 
@@ -129,7 +130,7 @@ def test_cells_are_normalised_boxes_with_measurements(client):
 def test_expected_quantity_other_than_the_grid_leaves_pipeline_pending():
     from app.api.box_count import build_box_count_state
 
-    state = build_box_count_state(BoxCountSettings(expected_quantity=10))
+    state = build_box_count_state(BoxCountSettings(expected_quantity=10, detector="opencv"))
     assert state.ready is False and state.engine is None and state.pending == ["box_count_config"]
 
 

@@ -53,16 +53,16 @@ def build_box_count_state(settings: BoxCountSettings) -> PipelineState:
 
 
 def _stage_cards(validated, validate_ms: float, stages) -> list[StageCard]:
-    """Steps 4-10 as cards. Step 4 (validate_image) runs here, before the engine, so it is built here."""
+    """Cards numbered 1..N in the order they ran, whatever the engine's own step keys. validate_image runs here, before the engine."""
     title, detail = STEP_INFO[4]
     first = StageCard(
-        step=4, title=title, detail=detail, time_ms=round(validate_ms, 1),
+        step=1, title=title, detail=detail, time_ms=round(validate_ms, 1),
         headline=f"{validated.rgb.shape[1]} × {validated.rgb.shape[0]} px, {validated.format}",
         observation=f"Working image is {validated.scale:.0%} of the original size. Every later step runs on this picture.",
         image=to_data_url(thumb(validated.rgb)[0]))
-    return [first] + [StageCard(step=s.step, title=s.title, detail=s.detail, time_ms=s.ms, headline=s.headline,
+    return [first] + [StageCard(step=n, title=s.title, detail=s.detail, time_ms=s.ms, headline=s.headline,
                                 observation=s.observation, image=None if s.image is None else to_data_url(s.image))
-                      for s in stages]
+                      for n, s in enumerate(stages, 2)]
 
 
 def _cells(cells, shape) -> list[BoxCell]:

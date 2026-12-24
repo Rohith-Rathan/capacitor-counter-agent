@@ -7,7 +7,7 @@ import { ProcessingStages } from "../../components/ProcessingStages";
 import { StatusBadge } from "../../components/StatusBadge";
 import { useConfig } from "../../hooks/useConfig";
 import { useInspection } from "../../hooks/useInspection";
-import { acceptFor, precheckFile } from "../../lib/upload";
+import { acceptFor, formatMs, precheckFile } from "../../lib/upload";
 
 const ENDPOINT = "/api/inspection/capacitor";
 export function CapacitorCard() {
@@ -107,7 +107,7 @@ export function CapacitorCard() {
 
           {analysing && (
             <p role="status" className="text-sm text-slate-600">
-              Analysing the image — this can take several seconds.
+              Analysing the image…
             </p>
           )}
 
@@ -149,6 +149,10 @@ function ResultPanel({ result }: { result: CapacitorResult }) {
           {result.confidence === null
             ? "Not available"
             : result.confidence.toFixed(2)}
+        </dd>
+        <dt className="text-slate-600">Analysis time</dt>
+        <dd data-testid="analysis-time" className="font-semibold">
+          {formatMs(result.processing_ms)}
         </dd>
       </dl>
       <p data-testid="reason" className="text-sm text-slate-800">

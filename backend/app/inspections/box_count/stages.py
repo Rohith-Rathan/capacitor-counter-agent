@@ -21,18 +21,21 @@ CELL_COLOUR = {"OK": GREEN, "MISSING": RED, "MISALIGNED": AMBER, "SIZE_ANOMALY":
 STEP_INFO = {
     4: ("Validate and resize", "validate_image in image_input.py checks the format, rotates the image upright and "
                                "shrinks it to at most 1280 px on the long edge."),
-    5: ("Find the 5×10 grid", "fit_grid in grid_segmenter.py looks for white capacitor tops sitting on a 5-column by "
-                              "10-row lattice."),
-    6: ("Measure each cell", "measure_cells in grid_segmenter.py finds the capacitor circle inside every cell "
-                             "(Hough plus rim refinement), then refit_grid sharpens the grid position and spacing."),
+    5: ("Find the 5×10 grid", "yolo_grid in crosscheck.py fits the 5-column by 10-row lattice to the YOLO "
+                              "detections; if that fails, fit_grid in grid_segmenter.py looks for white capacitor tops "
+                              "instead. With BOX_DETECTOR=opencv only fit_grid runs."),
+    6: ("Measure each cell", "yolo_circles in crosscheck.py takes the capacitor circle in every cell from the YOLO "
+                             "detections (measure_cells in grid_segmenter.py with BOX_DETECTOR=opencv), then refit_grid "
+                             "sharpens the grid position and spacing."),
     7: ("Classify the cells", "build_cells in cells.py labels each cell OK, missing, misaligned, size anomaly or "
                               "review from its diameter and centre shift in mm."),
     8: ("Check image reliability", "assess in reliability.py checks blur, blown-out or crushed pixels and whether the "
                                    "box is cut off."),
-    9: ("OpenCV verdict", "decide_cells in decision.py turns the cells and flags into PASS, FAIL or REVIEW with a "
+    9: ("Verdict", "decide_cells in decision.py turns the cells and flags into PASS, FAIL or REVIEW with a "
                           "reason."),
-    10: ("YOLO count", "YoloCounter in crosscheck.py runs box_segmenter.pt and counts capacitor bodies as a second "
-                       "opinion on the count."),
+    10: ("Detect capacitors with YOLO", "YoloCounter in crosscheck.py runs the box segmenter weights, box_segmenter_v2.pt (on the GPU when CUDA is "
+                                        "available) and keeps every capacitor body it is confident about. Only runs "
+                                        "with BOX_DETECTOR=yolo; it is listed first and numbered in order by the API."),
 }
 
 
