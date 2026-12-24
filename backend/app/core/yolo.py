@@ -1,6 +1,6 @@
 """Shared guard for loading custom YOLO weights.
 
-ultralytics is an optional dependency (requirements-yolo.txt, AGPL-3.0). Missing weights or a
+ultralytics is an optional dependency (requirements.txt, AGPL-3.0). Missing weights or a
 missing package raise PipelinePending - there is never a stand-in model.
 """
 from __future__ import annotations
