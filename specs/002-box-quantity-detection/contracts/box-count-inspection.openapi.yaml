@@ -1,0 +1,174 @@
+openapi: 3.1.0
+info:
+  title: Packing Box Quantity Detection API (POC / Simulation Mode)
+  version: 0.1.0
+  description: >
+    Spec 002. Extends the PRD section 6 response contract with additive fields.
+    Checks each cell of the 5 x 10 packing grid (OpenCV, no YOLO) for a capacitor, its centring and its size.
+    The box is PASS only if every cell is OK; hidden or out-of-frame capacitors are never inferred.
+    All motor commands are SIMULATED; no PLC or motor I/O exists.
+paths:
+  /api/inspection/box-count:
+    post:
+      summary: Inspect one packing box image
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: JPEG, PNG or WebP, within the configured size limit.
+      responses:
+        "200":
+          description: A completed inspection. FAIL and UNCERTAIN are valid outcomes, not errors.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InspectionResult" }
+        "400": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/inspection/box-count/config:
+    get:
+      summary: Expected quantity, pipeline readiness and calibration state (for the card header)
+      responses:
+        "200":
+          description: Current configuration view
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BoxCountConfigView" }
+components:
+  responses:
+    Error:
+      description: Inspection error. No motor command is ever returned.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/InspectionError" }
+  schemas:
+    Flag:
+      type: string
+      enum: [IMAGE_QUALITY, LOW_RESOLUTION, BOX_NOT_FOUND, BOX_NOT_FULLY_VISIBLE, BODY_CUT_OFF, AMBIGUOUS_DETECTIONS, OVERLAP_OCCLUSION, INCONSISTENT_BODY_SIZE]
+    Cell:
+      type: object
+      required: [row, col, status, box]
+      properties:
+        row: { type: integer, minimum: 1, maximum: 10 }
+        col: { type: integer, minimum: 1, maximum: 5 }
+        status:
+          type: string
+          enum: [OK, MISSING, MISALIGNED, SIZE_ANOMALY, REVIEW]
+          description: >
+            MISSING: no circle, or radius below 9.9 mm (under 50% of the expected area). MISALIGNED: centre shift above
+            8.4 mm (30% of 28 mm). SIZE_ANOMALY: diameter outside 25.2-30.8 mm (28 mm +-10%). Checked in that order. REVIEW: passes
+            but within the review margin of a limit, or overlaps a neighbouring circle; the box is then UNCERTAIN, never PASS.
+        diameter_mm: { type: [number, "null"] }
+        shift_mm: { type: [number, "null"], description: Distance from the cell centre. }
+        box:
+          type: array
+          items: { type: number, minimum: 0, maximum: 1 }
+          minItems: 4
+          maxItems: 4
+          description: x1,y1,x2,y2 normalised to the EXIF-oriented image (the found circle, or the nominal cell when missing).
+    InspectionResult:
+      type: object
+      required: [inspection_id, inspection_type, status, expected_value, detected_value, confidence, reason, motor_command, control_mode, expected_count, detected_count, reason_code, reliable, reliability_flags, thresholds_calibrated, processing_ms]
+      properties:
+        inspection_id: { type: string, examples: ["INS-20261222T154300-b7c2"] }
+        inspection_type: { type: string, const: box_count }
+        status: { type: string, enum: [PASS, FAIL, UNCERTAIN] }
+        expected_value: { type: string, examples: ["50 capacitors"] }
+        detected_value: { type: [string, "null"], examples: ["48 capacitors"] }
+        confidence:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1
+          description: Always null for the OpenCV cell check (no model score exists).
+        reason: { type: string }
+        motor_command:
+          type: string
+          enum: [PROCEED, STOP]
+          description: PROCEED if and only if status is PASS.
+        control_mode: { type: string, const: SIMULATED }
+        expected_count: { type: integer, minimum: 1 }
+        detected_count:
+          type: [integer, "null"]
+          minimum: 0
+          description: Cells holding a capacitor (OK, misaligned or size anomaly). Null when no grid was found.
+        reason_code:
+          type: string
+          enum: [CELLS_OK, CELL_MISSING, CELL_MISALIGNED, CELL_SIZE_ANOMALY, CELL_REVIEW, DETECTOR_DISAGREE, IMAGE_QUALITY, LOW_RESOLUTION, BOX_NOT_FOUND, BOX_NOT_FULLY_VISIBLE, BODY_CUT_OFF, AMBIGUOUS_DETECTIONS, OVERLAP_OCCLUSION, INCONSISTENT_BODY_SIZE]
+        reliable: { type: boolean, description: False if any reliability flag is raised. }
+        reliability_flags:
+          type: array
+          items: { $ref: "#/components/schemas/Flag" }
+        cells:
+          type: array
+          items: { $ref: "#/components/schemas/Cell" }
+          description: 50 cells, row-major; empty when no grid was found.
+        cell_counts:
+          type: object
+          additionalProperties: { type: integer, minimum: 0 }
+          description: Cells per status, e.g. {OK, MISSING, MISALIGNED, SIZE_ANOMALY, REVIEW}. PASS iff OK equals expected_count.
+        detector_verdicts:
+          type: array
+          description: What each detector concluded on its own (opencv always; yolo when the cross-check ran).
+          items:
+            type: object
+            required: [detector, status, reason]
+            properties:
+              detector: { type: string, enum: [opencv, yolo] }
+              status: { type: string, enum: [PASS, FAIL, UNCERTAIN] }
+              count: { type: [integer, "null"], minimum: 0 }
+              reason: { type: string }
+        stages:
+          type: array
+          description: Image Processing cards for steps 4-10 (validate, grid, cells, classify, reliability, verdict, YOLO).
+          items:
+            type: object
+            required: [step, title, detail, time_ms, headline, observation]
+            properties:
+              step: { type: integer, minimum: 1 }
+              title: { type: string }
+              detail: { type: string }
+              time_ms: { type: number, minimum: 0 }
+              headline: { type: string }
+              observation: { type: string }
+              image: { type: [string, "null"], description: "data: URL of a small JPEG of this step, or null." }
+        thresholds_calibrated: { type: boolean }
+        processing_ms: { type: integer, minimum: 0 }
+    InspectionError:
+      type: object
+      required: [status, inspection_type, error_code, message, control_mode]
+      properties:
+        status: { type: string, const: ERROR }
+        inspection_type: { type: string, const: box_count }
+        error_code:
+          type: string
+          enum: [INVALID_IMAGE, UNSUPPORTED_TYPE, FILE_TOO_LARGE, INVALID_REQUEST, PIPELINE_PENDING, INFERENCE_FAILED]
+        message: { type: string }
+        control_mode: { type: string, const: SIMULATED }
+      description: Has no motor_command property by design.
+    BoxCountConfigView:
+      type: object
+      required: [expected_value, detector, expected_count, pipeline_ready, pending, thresholds_calibrated, max_upload_bytes, allowed_formats]
+      properties:
+        expected_value: { type: string, examples: ["50 capacitors"] }
+        detector: { type: string, enum: [opencv] }
+        expected_count: { type: integer, minimum: 1 }
+        pipeline_ready: { type: boolean }
+        pending:
+          type: array
+          items: { type: string }
+          description: Why the pipeline is not ready, e.g. box_count_config.
+        thresholds_calibrated: { type: boolean }
+        max_upload_bytes: { type: integer }
+        allowed_formats:
+          type: array
+          items: { type: string, enum: [jpeg, png, webp] }

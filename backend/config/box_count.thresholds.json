@@ -1,0 +1,57 @@
+{
+  "detection": {
+    "box_min_score": 0.5,
+    "instance_accept_min_score": 0.6,
+    "instance_ambiguous_floor": 0.3,
+    "dedupe_mask_iou": 0.7
+  },
+  "wire_filter": {
+    "body_min_area_frac": 0.001,
+    "wire_max_aspect_ratio": 4.0,
+    "wire_min_solidity": 0.6
+  },
+  "reliability": {
+    "overlap_max_ratio": 0.2,
+    "area_low_factor": 0.5,
+    "area_high_factor": 1.6,
+    "min_n_for_size_stats": 5,
+    "edge_margin_px": 4,
+    "min_body_px": 14
+  },
+  "quality": {
+    "min_blur_score": 30.0,
+    "max_saturated_fraction": 0.15
+  },
+  "cell": {
+    "cell_mm": 28.4,
+    "diameter_mm": 28.0,
+    "diameter_tol": 0.10,
+    "shift_frac": 0.30,
+    "occupancy_min": 0.50,
+    "min_pitch_px": 40,
+    "shift_review_margin_mm": 1.9,
+    "diameter_review_margin_mm": 1.0,
+    "overlap_review_ratio": 0.90
+  },
+  "live": {
+    "locate_width_px": 480,
+    "min_box_area_frac": 0.02,
+    "aspect_min": 1.6,
+    "aspect_max": 2.5,
+    "canonical_pitch_px": 49,
+    "inspect_every_n": 2,
+    "confirm_hits": 2,
+    "max_misses": 5,
+    "gate_frac": 0.75
+  },
+  "temporal": {
+    "min_frames": 3,
+    "max_frames": 8,
+    "fail_min_frames": 2,
+    "fail_frac": 0.5,
+    "ok_frac": 0.75
+  },
+  "calibrated": false,
+  "calibration": null,
+  "note": "PROVISIONAL development placeholders, chosen to be conservative. They carry NO validation claim and were not derived from any sample image. They are replaced only by backend/calibration/calibrate_box.py after a passing held-out run."
+}

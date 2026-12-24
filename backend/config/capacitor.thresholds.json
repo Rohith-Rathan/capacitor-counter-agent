@@ -1,0 +1,8 @@
+{
+  "locator_min_confidence": 0.5,
+  "ocr_min_confidence": 0.9,
+  "near_miss_min_confidence": 0.95,
+  "calibrated": false,
+  "calibration": null,
+  "note": "PROVISIONAL development placeholders, chosen to be conservative. They carry NO validation claim. They are replaced only by backend/calibration/calibrate.py after a passing held-out run."
+}

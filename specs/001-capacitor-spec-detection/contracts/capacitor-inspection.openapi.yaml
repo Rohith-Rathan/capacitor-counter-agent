@@ -1,0 +1,140 @@
+openapi: 3.1.0
+info:
+  title: Capacitor Specification Detection API (POC / Simulation Mode)
+  version: 0.1.0
+  description: >
+    Spec 001. Extends the PRD section 6 response contract with additive fields.
+    All motor commands are SIMULATED; no PLC or motor I/O exists.
+paths:
+  /api/inspection/capacitor:
+    post:
+      summary: Inspect one capacitor image
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: JPEG, PNG or WebP, within the configured size limit.
+      responses:
+        "200":
+          description: A completed inspection. FAIL and UNCERTAIN are valid outcomes, not errors.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InspectionResult" }
+        "400": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/inspection/capacitor/config:
+    get:
+      summary: Expected value, pipeline readiness and calibration state (for the card header)
+      responses:
+        "200":
+          description: Current configuration view
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CapacitorConfigView" }
+  /api/health:
+    get:
+      summary: Liveness
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ok }
+components:
+  responses:
+    Error:
+      description: Inspection error. No motor command is ever returned.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/InspectionError" }
+  schemas:
+    InspectionResult:
+      type: object
+      required: [inspection_id, inspection_type, status, expected_value, detected_value, confidence, reason, motor_command, control_mode, reason_code, capacitor_verified, thresholds_calibrated, processing_ms]
+      properties:
+        inspection_id: { type: string, examples: ["INS-20261222T154300-a3f1"] }
+        inspection_type: { type: string, const: capacitor }
+        status: { type: string, enum: [PASS, FAIL, UNCERTAIN] }
+        expected_value: { type: string, examples: ["2.25 MFD"] }
+        detected_value: { type: [string, "null"], examples: ["3 MFD"] }
+        confidence:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1
+          description: Raw model score (min of stage scores). Not a calibrated probability.
+        reason: { type: string }
+        motor_command:
+          type: string
+          enum: [PROCEED, STOP]
+          description: PROCEED if and only if status is PASS.
+        control_mode: { type: string, const: SIMULATED }
+        reason_code:
+          type: string
+          enum: [MATCH, MISMATCH, NO_CAPACITOR, SPEC_NOT_FOUND, CONFLICTING_READINGS, LOW_CONFIDENCE, AMBIGUOUS_READING, TIME_BUDGET_EXCEEDED]
+        confidence_detail:
+          type: [object, "null"]
+          properties:
+            locator: { type: [number, "null"] }
+            ocr: { type: [number, "null"] }
+        capacitor_verified:
+          type: boolean
+          description: False when the detector was bypassed (ocr_only mode).
+        thresholds_calibrated: { type: boolean }
+        processing_ms: { type: integer, minimum: 0 }
+        stages:
+          type: array
+          description: Image Processing cards for steps 3-9 (validate, locate, prepare, OCR, parse, zoom confirm, decide).
+          items:
+            type: object
+            required: [step, title, detail, time_ms, headline, observation]
+            properties:
+              step: { type: integer, minimum: 1 }
+              title: { type: string }
+              detail: { type: string }
+              time_ms: { type: number, minimum: 0 }
+              headline: { type: string }
+              observation: { type: string }
+              image: { type: [string, "null"], description: "data: URL of a small JPEG of this step, or null." }
+    InspectionError:
+      type: object
+      required: [status, inspection_type, error_code, message, control_mode]
+      properties:
+        status: { type: string, const: ERROR }
+        inspection_type: { type: string, const: capacitor }
+        error_code:
+          type: string
+          enum: [INVALID_IMAGE, UNSUPPORTED_TYPE, FILE_TOO_LARGE, INVALID_REQUEST, PIPELINE_PENDING, INFERENCE_FAILED]
+        message: { type: string }
+        control_mode: { type: string, const: SIMULATED }
+      description: Has no motor_command property by design.
+    CapacitorConfigView:
+      type: object
+      required: [expected_value, locator_mode, pipeline_ready, pending, thresholds_calibrated, max_upload_bytes, allowed_formats]
+      properties:
+        expected_value: { type: string, examples: ["2.25 MFD"] }
+        locator_mode: { type: string, enum: [yolo, ocr_only] }
+        pipeline_ready: { type: boolean }
+        pending:
+          type: array
+          items: { type: string }
+          description: Missing integrations, e.g. capacitor_detector_weights.
+        thresholds_calibrated: { type: boolean }
+        max_upload_bytes: { type: integer }
+        allowed_formats:
+          type: array
+          items: { type: string, enum: [jpeg, png, webp] }

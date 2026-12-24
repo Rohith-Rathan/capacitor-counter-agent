@@ -1,0 +1,32 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.env
+.envrc
+.venv
+__pycache__
+
+secrets/
+secrets.*
+*.secret
+*.secrets
+credentials.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Dependencies, build output and caches
+node_modules/
+dist/
+.annotate-venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vite/
+.vitest-cache/

@@ -1,0 +1,23 @@
+{
+  "imgsz": 1280,
+  "seed": 1234,
+  "val_fraction": 0.2,
+  "sample_set_sha": "807f20f4e3456d07",
+  "train_box_ids": [
+    "realboxB",
+    "synth"
+  ],
+  "val_box_ids": [
+    "realboxA"
+  ],
+  "images": {
+    "train": 2,
+    "val": 1
+  },
+  "instances": {
+    "capacitor_body": 103,
+    "packing_box": 3
+  },
+  "images_without_packing_box": [],
+  "images_without_bodies": []
+}

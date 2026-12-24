@@ -1,0 +1,47 @@
+{
+  "samples": 1,
+  "positives": 1,
+  "negatives": 0,
+  "n_tuning": 1,
+  "n_heldout": 0,
+  "gates": {
+    "min_negatives": 30,
+    "min_positives": 30,
+    "holdout_fraction": 0.4,
+    "seed": 1234
+  },
+  "selected": {
+    "ocr_min_confidence": 0.99,
+    "near_miss_min_confidence": 1.0
+  },
+  "tuning": {
+    "positives": 1,
+    "negatives": 0,
+    "false_pass": 0,
+    "pass_on_positives": 1,
+    "pass_recall": 1.0
+  },
+  "heldout": {
+    "positives": 0,
+    "negatives": 0,
+    "false_pass": 0,
+    "pass_on_positives": 0,
+    "pass_recall": null
+  },
+  "false_pass_upper_95": null,
+  "calibrated": false,
+  "reasons": [
+    "insufficient negative samples: 0 < 30",
+    "insufficient positive (2.25 MFD) samples: 1 < 30",
+    "held-out split contains no negatives, so false PASS cannot be verified"
+  ],
+  "sample_set_sha": "427286571fb1ddc033f4f02da15f1e079e535eca5bb2459df3012419fa8e0e9a",
+  "versions": {
+    "python": "3.12.10",
+    "paddleocr": "3.8.0",
+    "paddlepaddle": "3.3.1",
+    "numpy": "2.3.5",
+    "opencv-python-headless": "5.1.0.95"
+  },
+  "date": "2026-12-22T11:16:56+00:00"
+}
