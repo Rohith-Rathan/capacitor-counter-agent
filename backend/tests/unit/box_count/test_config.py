@@ -166,7 +166,7 @@ def test_settings_defaults():
     assert (s.expected_quantity, s.imgsz) == (50, 1280)
     assert (s.max_upload_bytes, s.max_pixels, s.min_short_side_px) == (10 * 1024 * 1024, 40_000_000, 64)
     assert s.allowed_formats == ("jpeg", "png", "webp")
-    assert s.thresholds_path.name == "box_count.thresholds.json" and s.weights_path.name == "box_segmenter_v2.pt"
+    assert s.thresholds_path.name == "box_count.thresholds.json" and s.weights_path.name == "box_segmenter.pt"
 
 
 def test_settings_read_the_environment():

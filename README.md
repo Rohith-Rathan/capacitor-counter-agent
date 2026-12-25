@@ -78,7 +78,7 @@ Box count:
 | Variable | Default | Meaning |
 |---|---|---|
 | `BOX_DETECTOR` | `yolo` | `yolo` = YOLO centres build the grid and find the capacitors; the pipeline stays `pending` if the weights do not load. `opencv` = no YOLO |
-| `BOX_SEGMENTER_WEIGHTS` | `models/box_segmenter_v2.pt` | YOLO segmentation weights |
+| `BOX_SEGMENTER_WEIGHTS` | `models/box_segmenter.pt` | YOLO segmentation weights |
 | `BOX_EXPECTED_QUANTITY` | `50` | Must equal the 5 × 10 grid |
 | `BOX_IMGSZ` | `1280` | YOLO input size (must match training) |
 | `BOX_THRESHOLDS_PATH` | `config/box_count.thresholds.json` | Tolerances in mm |
@@ -104,7 +104,7 @@ From `frontend/`: `npm test` (Vitest) and `npm run build` (type check + producti
 | `python scripts\smoke_capacitor.py` | End-to-end capacitor check against a running backend |
 | `python -m calibration.calibrate [--write]` | Calibrate capacitor confidence thresholds from `calibration/labels.csv` |
 
-Train the box segmenter (label, build dataset, train, install `models/box_segmenter_v2.pt`): see [backend/training/README.md](backend/training/README.md).
+Train the box segmenter (label, build dataset, train, install `models/box_segmenter.pt`): see [backend/training/README.md](backend/training/README.md).
 
 ## Status and limits
 - The live-conveyor module (`app/inspections/box_count/live.py`) is a library tested on synthetic video only. It has no API endpoint or UI yet.

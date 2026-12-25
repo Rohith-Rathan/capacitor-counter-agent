@@ -4,7 +4,7 @@ Run from `backend/`:   .venv\\Scripts\\python -m training.train_box_seg [--epoch
 
 Starts from a public COCO-pretrained segmentation checkpoint (downloaded by ultralytics on first use),
 trains on training/box_seg/dataset (see prepare_dataset.py) and, with --install, copies the best weights
-to the path the API loads (DEFAULT_BOX_WEIGHTS in box_count/config.py, models/box_segmenter_v2.pt). It never overwrites existing weights
+to the path the API loads (DEFAULT_BOX_WEIGHTS in box_count/config.py, models/box_segmenter.pt). It never overwrites existing weights
 without --force.
 
 Validation mAP is NOT counting accuracy. Whether the pipeline may PASS a box is decided only by

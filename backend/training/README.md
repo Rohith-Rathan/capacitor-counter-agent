@@ -1,6 +1,6 @@
 # Box segmenter: annotate, train, install
 
-Produces `backend/models/box_segmenter_v2.pt` (`DEFAULT_BOX_WEIGHTS`; `--install` writes there), the file the box-count API needs (until it exists the endpoint
+Produces `backend/models/box_segmenter.pt` (`DEFAULT_BOX_WEIGHTS`; `--install` writes there), the file the box-count API needs (until it exists the endpoint
 answers `503 PIPELINE_PENDING`). All commands run from `backend/`.
 
 ## 1. Collect and name images
@@ -42,7 +42,7 @@ Defaults: `yolo11n-seg.pt` start, `--imgsz 1280` (must equal `BOX_IMGSZ`), batch
 ## 5. Install and check
 ```
 .venv\Scripts\python -m training.train_box_seg --epochs 100 --install      # or copy best.pt by hand
-.venv\Scripts\python scripts\check_yolo_runtime.py --weights models\box_segmenter_v2.pt --image <photo>
+.venv\Scripts\python scripts\check_yolo_runtime.py --weights models\box_segmenter.pt --image <photo>
 ```
 `--install` checks the class names and never replaces existing weights without `--force`; the target already holds the
 current model, so copy it aside first, then add `--force`. Restart the backend;

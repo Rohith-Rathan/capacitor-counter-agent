@@ -12,7 +12,7 @@ from pathlib import Path
 from app.core.config import BACKEND_DIR, ConfigError
 
 DEFAULT_BOX_THRESHOLDS_PATH = BACKEND_DIR / "config" / "box_count.thresholds.json"
-DEFAULT_BOX_WEIGHTS = BACKEND_DIR / "models" / "box_segmenter_v2.pt"
+DEFAULT_BOX_WEIGHTS = BACKEND_DIR / "models" / "box_segmenter.pt"
 
 MAX_EXPECTED_QUANTITY = 1000  # sanity bound, not a business rule
 MAX_IMGSZ = 4096

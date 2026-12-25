@@ -22,8 +22,8 @@ flowchart TD
     H --> K
     K -- "no" --> L["Add more photos of what failed<br/>(covered capacitors, glare, tilt)<br/>back to step 1"]
     L --> A
-    K -- "yes" --> M["6. Install<br/>back up models/box_segmenter_v2.pt<br/>then --install --force"]
-    M --> N["models/box_segmenter_v2.pt<br/>(the file the app loads)"]
+    K -- "yes" --> M["6. Install<br/>back up models/box_segmenter.pt<br/>then --install --force"]
+    M --> N["models/box_segmenter.pt<br/>(the file the app loads)"]
     N --> O["7. Restart backend<br/>the Box card uses the new model"]
 ```
 
@@ -34,9 +34,9 @@ flowchart TD
 | 1 | Collect | Copy photos into `training/box_seg/raw/` as `<box_id>__<n>.jpg` | the raw photos | Photos of one physical box share a `box_id`, so they stay in one split. Include tangled wires, glare, tilt, partly covered capacitors. |
 | 2 | Annotate | Run `training\annotate.cmd`; outline each capacitor top and the inner box | one `.json` per photo | Label **every** visible capacitor. A missed one teaches the model to ignore capacitors. Outline the body, never the wires. |
 | 3 | Build dataset | `python -m training.prepare_dataset` | `training/box_seg/dataset/` | Splits by `box_id`; stops with the file name on a bad label or polygon. |
-| 4 | Train | `python -m training.train_box_seg --epochs 100 --name box_seg_v3 --device 0` (add `--model models/box_segmenter_v2.pt` to continue from the current model) | `runs/box_seg_v3/weights/best.pt` | Use a new `--name` so older runs are kept. `--imgsz` must stay 1280. |
+| 4 | Train | `python -m training.train_box_seg --epochs 100 --name box_seg_v3 --device 0` (add `--model models/box_segmenter.pt` to continue from the current model) | `runs/box_seg_v3/weights/best.pt` | Use a new `--name` so older runs are kept. `--imgsz` must stay 1280. |
 | 5 | Check | Run the photos you never trained on through the engine and compare with v2 | per-cell results | Validation mAP is not counting accuracy. Look for: no missing cells, sizes about 26–31 mm, no new review cells. |
-| 6 | Install | Copy `models/box_segmenter_v2.pt` aside, then `--install --force` | the new file in `models/` | `--install` refuses to overwrite without `--force`. |
+| 6 | Install | Copy `models/box_segmenter.pt` aside, then `--install --force` | the new file in `models/` | `--install` refuses to overwrite without `--force`. |
 | 7 | Restart | Restart the backend | the app serves the new model | Re-test a few photos in the UI. |
 
 ## Folders at a glance
@@ -48,7 +48,7 @@ backend/
 │   ├── box_seg/dataset/      <- built train/val data (step 3)
 │   └── box_seg/runs/<name>/  <- training output, best.pt (step 4)
 ├── calibration/box_samples/  <- held-out photos, never trained on
-└── models/box_segmenter_v2.pt  <- what the app loads (step 6)
+└── models/box_segmenter.pt  <- what the app loads (step 6)
 ```
 
 ## Current state (as of this document)

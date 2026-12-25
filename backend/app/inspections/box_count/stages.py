@@ -33,7 +33,7 @@ STEP_INFO = {
                                    "box is cut off."),
     9: ("Verdict", "decide_cells in decision.py turns the cells and flags into PASS, FAIL or REVIEW with a "
                           "reason."),
-    10: ("Detect capacitors with YOLO", "YoloCounter in crosscheck.py runs the box segmenter weights, box_segmenter_v2.pt (on the GPU when CUDA is "
+    10: ("Detect capacitors with YOLO", "YoloCounter in crosscheck.py runs the box segmenter weights, box_segmenter.pt (on the GPU when CUDA is "
                                         "available) and keeps every capacitor body it is confident about. Only runs "
                                         "with BOX_DETECTOR=yolo; it is listed first and numbered in order by the API."),
 }
