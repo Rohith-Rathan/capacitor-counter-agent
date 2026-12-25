@@ -4,7 +4,7 @@ Run from `backend/`:   .venv\\Scripts\\python -m training.train_box_seg [--epoch
 
 Starts from a public COCO-pretrained segmentation checkpoint (downloaded by ultralytics on first use),
 trains on training/box_seg/dataset (see prepare_dataset.py) and, with --install, copies the best weights
-to backend/models/box_segmenter.pt (the path the API loads). It never overwrites existing weights
+to the path the API loads (DEFAULT_BOX_WEIGHTS in box_count/config.py, models/box_segmenter_v2.pt). It never overwrites existing weights
 without --force.
 
 Validation mAP is NOT counting accuracy. Whether the pipeline may PASS a box is decided only by
@@ -22,10 +22,11 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_DIR))
 
+from app.inspections.box_count.config import DEFAULT_BOX_WEIGHTS  # noqa: E402  one source for what the API loads
 from training.prepare_dataset import CLASSES, DEFAULT_OUT  # noqa: E402
 
 RUNS_DIR = BACKEND_DIR / "training" / "box_seg" / "runs"
-INSTALL_PATH = BACKEND_DIR / "models" / "box_segmenter.pt"
+INSTALL_PATH = DEFAULT_BOX_WEIGHTS
 
 
 def install_weights(best: Path, target: Path, *, force: bool) -> None:
@@ -55,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--patience", type=int, default=30, help="stop after this many epochs without improvement")
     ap.add_argument("--name", default="box_seg")
     ap.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
-    ap.add_argument("--install", action="store_true", help="copy best.pt to backend/models/box_segmenter.pt")
+    ap.add_argument("--install", action="store_true", help="copy best.pt to the weights path the API loads (see README)")
     ap.add_argument("--force", action="store_true", help="allow --install to replace existing weights")
     args = ap.parse_args(argv)
 

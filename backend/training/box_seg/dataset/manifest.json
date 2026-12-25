@@ -2,21 +2,23 @@
   "imgsz": 1280,
   "seed": 1234,
   "val_fraction": 0.2,
-  "sample_set_sha": "d7ba0265e5456145",
+  "sample_set_sha": "436038f553b4ae31",
   "train_box_ids": [
+    "realboxA",
     "realboxB",
-    "synth"
+    "synth",
+    "synth_011"
   ],
   "val_box_ids": [
-    "realboxA"
+    "synth_012"
   ],
   "images": {
-    "train": 7,
+    "train": 9,
     "val": 1
   },
   "instances": {
-    "capacitor_body": 244,
-    "packing_box": 8
+    "capacitor_body": 342,
+    "packing_box": 11
   },
   "images_without_packing_box": [],
   "images_without_bodies": []

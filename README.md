@@ -104,7 +104,7 @@ From `frontend/`: `npm test` (Vitest) and `npm run build` (type check + producti
 | `python scripts\smoke_capacitor.py` | End-to-end capacitor check against a running backend |
 | `python -m calibration.calibrate [--write]` | Calibrate capacitor confidence thresholds from `calibration/labels.csv` |
 
-Train the box segmenter (label, build dataset, train, install `models/box_segmenter.pt`): see [backend/training/README.md](backend/training/README.md).
+Train the box segmenter (label, build dataset, train, install `models/box_segmenter_v2.pt`): see [backend/training/README.md](backend/training/README.md).
 
 ## Status and limits
 - The live-conveyor module (`app/inspections/box_count/live.py`) is a library tested on synthetic video only. It has no API endpoint or UI yet.

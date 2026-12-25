@@ -264,7 +264,7 @@ def measure_cells(rgb: np.ndarray, grid: Grid, g: GridLayout, min_fill: float, r
     out: list[Circle | None] = []
     for r in range(g.rows):
         for c in range(g.cols):
-            cx, cy = grid.x0 + int(round(c * grid.px)), grid.y0 + int(round(r * grid.py))
+            cx, cy = int(round(grid.x0)) + int(round(c * grid.px)), int(round(grid.y0)) + int(round(r * grid.py))
             if refine and _fill(top, usable, cx, cy, 0.35 * NOMINAL_RADIUS_FRAC * pitch) >= PRESENT_MIN:
                 fine = accept(refine_circle(soft, usable, (float(cx), float(cy), NOMINAL_RADIUS_FRAC * pitch), r_lo, r_hi), cx, cy)
                 if fine is not None:

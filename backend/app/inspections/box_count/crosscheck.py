@@ -7,6 +7,7 @@ and the result is exactly the OpenCV one.
 from __future__ import annotations
 
 import logging
+import math
 from dataclasses import replace
 from pathlib import Path
 
@@ -42,15 +43,15 @@ class YoloCounter:
         return self.counted(self.detect(rgb))
 
 
-Det = tuple[float, float, float, float]  # centre x, centre y, radius (min(w, h) / 2), score
+Det = tuple[float, float, float, float]  # centre x, centre y, radius (area-equivalent, from the mask), score
 
 
 def yolo_detections(counter: YoloCounter, rgb: np.ndarray) -> list[Det]:
     out = []
     for inst in counter.detect(rgb):
         if inst.score >= counter.min_score:
-            x1, y1, x2, y2 = inst.box
-            out.append(((x1 + x2) / 2, (y1 + y2) / 2, min(x2 - x1, y2 - y1) / 2, inst.score))
+            ys, xs = np.nonzero(inst.mask)  # the mask, not its box: a tilted top is an ellipse, and min(w, h) undersizes it
+            out.append((float(xs.mean()), float(ys.mean()), math.sqrt(len(xs) / math.pi), inst.score))
     return out
 
 

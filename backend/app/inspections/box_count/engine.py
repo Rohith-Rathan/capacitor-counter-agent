@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -129,6 +129,10 @@ class BoxCountEngine:
                "Amber frame = a problem was raised." if box is not None else "No box region to outline."),
             (lambda: viz.draw_region(rgb, box.mask, not flags)) if box is not None else None)
         decision = decide_cells(cells, flags, self._settings.expected_quantity)
+        if grid is None and self._yolo_primary:  # the layout cannot be verified, but YOLO's count is still real
+            n = len(dets)
+            decision = replace(decision, detected_count=n,
+                               reason=f"{decision.reason} YOLO counted {n} of {self._settings.expected_quantity} capacitors.")
         add(9, lap(), f"{status_label[decision.status.value]}"
             + (f" · {decision.detected_count} of {self._settings.expected_quantity} present"
                if decision.detected_count is not None else ""), decision.reason)

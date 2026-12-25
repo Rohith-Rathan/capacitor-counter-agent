@@ -28,3 +28,37 @@ def test_grid_from_centres_survives_missing_corner_and_strays():
 
 def test_grid_none_when_too_few_detections():
     assert yolo_grid(_lattice()[:6], LAYOUT) is None
+
+
+def test_detection_size_comes_from_the_mask_not_the_box():
+    import cv2
+    import numpy as np
+    from types import SimpleNamespace
+    from app.inspections.box_count.crosscheck import yolo_detections
+
+    mask = np.zeros((200, 200), np.uint8)
+    cv2.ellipse(mask, (100, 100), (40, 36), 0, 0, 360, 1, -1)  # a tilted top: 80 wide, 72 tall
+    inst = SimpleNamespace(score=0.9, mask=mask.astype(bool), box=(60, 64, 140, 136))
+    counter = SimpleNamespace(min_score=0.5, detect=lambda rgb: [inst])
+    (cx, cy, r, score), = yolo_detections(counter, None)
+    assert (round(cx), round(cy)) == (100, 100) and r == __import__("pytest").approx((40 * 36) ** 0.5, rel=0.02)
+    assert r > 36  # min(w, h) / 2 would give 36
+
+
+def test_no_grid_still_reports_the_capacitors_yolo_counted():
+    import numpy as np
+    from types import SimpleNamespace
+    from app.inspections.box_count.config import BoxCountSettings, load_box_thresholds
+    from app.inspections.box_count.engine import BoxCountEngine
+
+    def body(x):
+        mask = np.zeros((480, 640), bool)
+        mask[200:260, x:x + 60] = True
+        return SimpleNamespace(score=0.9, mask=mask, box=(x, 200, x + 60, 260))
+
+    counter = SimpleNamespace(min_score=0.6, device="CPU", detect=lambda rgb: [body(40 + 70 * i) for i in range(4)])
+    s = BoxCountSettings()
+    engine = BoxCountEngine(s, load_box_thresholds(s.thresholds_path), counter=counter, detector="yolo")
+    out = engine.inspect(SimpleNamespace(rgb=np.full((480, 640, 3), 128, np.uint8)))
+    assert out.decision.status.value == "UNCERTAIN" and out.decision.detected_count == 4  # grid not found, still not a PASS
+    assert "YOLO counted 4 of 50 capacitors" in out.decision.reason

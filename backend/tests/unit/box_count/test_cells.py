@@ -94,3 +94,27 @@ def test_a_really_empty_cell_beside_centred_neighbours_stays_missing():
 def test_clear_failures_keep_their_label_when_overlapping():
     cells = _cells_with(full_row(c1=(150.0 - 17, 100.0, 24.65)))  # 9.7 mm: misaligned, and overlaps c0
     assert cells[1].status == MISALIGNED
+
+
+def _perspective_circles(shifted=None):
+    """A tilted view: pitch grows from 50 px (top) to 60 px (bottom); every capacitor is 28 mm at its local scale."""
+    pitch = lambda r: 50 + r * 10 / 9
+    ys = [100 + sum(pitch(k) for k in range(r)) for r in range(10)]
+    out = [(150 + c * pitch(r), ys[r], 24.65 * pitch(r) / 50) for r in range(10) for c in range(5)]
+    for n, c in (shifted or {}).items():
+        out[n] = (out[n][0] + c[0], out[n][1] + c[1], out[n][2])
+    return out
+
+
+def test_perspective_does_not_make_near_capacitors_oversized():
+    circles = _perspective_circles()
+    cells = build_cells(Grid(x0=150, y0=100, px=55, py=55), circles, GridLayout(), L)  # one uniform pitch for all rows
+    assert all(c.status == OK for c in cells)
+    assert max(c.diameter_mm for c in cells) - min(c.diameter_mm for c in cells) < 0.6  # a uniform scale would spread this by about 5 mm
+
+
+def test_perspective_still_flags_a_really_shifted_capacitor():
+    circles = _perspective_circles({44: (0, -16)})  # 16 px up in a 60 px row = about 7.6 mm, past the review band
+    cells = build_cells(Grid(x0=150, y0=100, px=55, py=55), circles, GridLayout(), L)
+    assert cells[44].status != OK
+    assert sum(c.status != OK for c in cells) <= 2  # the shifted one, and the neighbour it now overlaps
