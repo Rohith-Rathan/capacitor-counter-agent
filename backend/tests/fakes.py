@@ -16,7 +16,7 @@ from app.inspections.capacitor.engine import CapacitorEngine
 from app.inspections.capacitor.locator import FullFrameLocator
 from app.inspections.capacitor.models import CapacitorCandidate, OcrLine
 from app.inspections.box_count.config import BoxCountSettings, load_box_thresholds
-from app.inspections.box_count.engine import BoxCountEngine
+from app.inspections.box_count.engine_v1 import BoxCountEngine
 
 
 def line(text: str, score: float = 0.97, x: int = 10, y: int = 10, w: int = 120, h: int = 24) -> OcrLine:

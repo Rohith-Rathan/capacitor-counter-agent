@@ -1,4 +1,4 @@
-"""Box-count inspection endpoints. Wires UploadSource -> BoxCountEngine (OpenCV 5 x 10 cell check) -> SimulatedOutputAdapter."""
+"""Box-count inspection endpoints. Wires UploadSource -> BoxCountEngine (v2: YOLO + OpenCV white-cap count) -> SimulatedOutputAdapter."""
 from __future__ import annotations
 
 import logging
@@ -19,6 +19,7 @@ from app.inspections.box_count.config import (
 )
 from app.inspections.box_count.crosscheck import load_counter
 from app.inspections.box_count.engine import BoxCountEngine
+from app.inspections.box_count.engine_v1 import BoxCountEngine as BoxCountEngineV1
 from app.core.stage_images import thumb, to_data_url
 from app.inspections.box_count.stages import STEP_INFO
 
@@ -38,7 +39,8 @@ def build_box_count_state(settings: BoxCountSettings) -> PipelineState:
             if counter is None:
                 raise PipelinePending(["box_segmenter_weights"], "BOX_DETECTOR=yolo but the YOLO weights did not load")
         state.meta["yolo_crosscheck"] = False
-        state.engine = BoxCountEngine(settings, thresholds, counter=counter, detector=settings.detector)
+        state.engine = (BoxCountEngine(settings, thresholds, counter=counter) if settings.detector == "yolo"
+                        else BoxCountEngineV1(settings, thresholds))  # v2 (YOLO + white-cap check); v1 = OpenCV 5 x 10 grid
         state.ready = True
     except PipelinePending as exc:
         state.pending, state.detail = list(exc.pending), str(exc)
@@ -131,7 +133,7 @@ def box_count_config(request: Request) -> BoxCountConfigView:
     thresholds = state.meta.get("thresholds")
     return BoxCountConfigView(
         expected_value=settings.expected_label,
-        detector="yolo + opencv grid" if settings.detector == "yolo" else "opencv",
+        detector="yolo + opencv white-cap check" if settings.detector == "yolo" else "opencv",
         expected_count=settings.expected_quantity,
         pipeline_ready=state.ready,
         pending=list(state.pending),

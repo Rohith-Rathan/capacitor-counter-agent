@@ -150,6 +150,7 @@ class BoxReasonCode(str, Enum):
     CELL_MISSING = "CELL_MISSING"  # a FAIL is reported by its most severe cell class: missing > misaligned > size
     CELL_MISALIGNED = "CELL_MISALIGNED"
     CELL_SIZE_ANOMALY = "CELL_SIZE_ANOMALY"
+    COUNT_EXCESS = "COUNT_EXCESS"  # v2: more white-capped capacitors than expected
     CELL_REVIEW = "CELL_REVIEW"  # no cell clearly fails, but some are near a limit or overlap a neighbour: UNCERTAIN
     DETECTOR_DISAGREE = "DETECTOR_DISAGREE"  # OpenCV and YOLO disagree on whether the count is right: UNCERTAIN
     # reliability flags, declared in decision order: the first raised one becomes reason_code
@@ -179,6 +180,7 @@ STATUS_FOR_BOX_REASON: dict[BoxReasonCode, Status] = {
     BoxReasonCode.CELL_MISSING: Status.FAIL,
     BoxReasonCode.CELL_MISALIGNED: Status.FAIL,
     BoxReasonCode.CELL_SIZE_ANOMALY: Status.FAIL,
+    BoxReasonCode.COUNT_EXCESS: Status.FAIL,
     BoxReasonCode.CELL_REVIEW: Status.UNCERTAIN,
     BoxReasonCode.DETECTOR_DISAGREE: Status.UNCERTAIN,
     **{flag: Status.UNCERTAIN for flag in BOX_FLAG_ORDER},

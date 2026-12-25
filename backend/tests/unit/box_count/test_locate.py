@@ -5,7 +5,7 @@ import pytest
 
 from app.core.image_input import ValidatedImage
 from app.inspections.box_count.config import BoxCountSettings, load_box_thresholds
-from app.inspections.box_count.engine import BoxCountEngine
+from app.inspections.box_count.engine_v1 import BoxCountEngine
 from app.inspections.box_count.grid_segmenter import Grid
 from app.inspections.box_count.live import live_layout
 from app.inspections.box_count.locate import locate_boxes, rectify

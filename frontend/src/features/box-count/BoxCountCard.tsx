@@ -17,7 +17,7 @@ import { ProcessingStages } from "../../components/ProcessingStages";
 
 const ENDPOINT = "/api/inspection/box-count";
 const NOTE =
-  "Checks each of the 50 cells for a capacitor, its centring and its size.";
+  "YOLO finds the capacitors; OpenCV removes the wires and counts only those with a white, round cap. Pass = exactly the expected number.";
 const CELL_ORDER: CellStatus[] = [
   "OK",
   "MISSING",
@@ -46,7 +46,7 @@ export function BoxCountCard() {
       <div className="lg:order-2 [&>section]:h-full">
         <InspectionCard
           title="Packing Box Quantity"
-          description="Checks every cell of the packing box for a capacitor of the right size, centred in its cell."
+          description="Counts the capacitors in the packing box and says whether there are fewer than, exactly, or more than expected."
           loading={analysing}
         >
           <div className="rounded-md bg-slate-100 px-3 py-2 text-sm">
@@ -67,8 +67,8 @@ export function BoxCountCard() {
             <p data-testid="box-detector" className="text-xs text-slate-600">
               Detector:{" "}
               {config.detector === "opencv"
-                ? "OpenCV 5 × 10 cell grid (YOLO count check off)"
-                : "OpenCV 5 × 10 cell grid + YOLO count check"}
+                ? "OpenCV 5 × 10 cell grid (v1)"
+                : "YOLO detection + OpenCV white-cap check (v2)"}
             </p>
           )}
 

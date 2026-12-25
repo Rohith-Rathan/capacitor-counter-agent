@@ -2,7 +2,7 @@ import numpy as np
 
 from app.core.image_input import ValidatedImage
 from app.inspections.box_count.config import BoxCountSettings, load_box_thresholds
-from app.inspections.box_count.engine import BoxCountEngine
+from app.inspections.box_count.engine_v1 import BoxCountEngine
 from tests.fakes import box_scene
 
 

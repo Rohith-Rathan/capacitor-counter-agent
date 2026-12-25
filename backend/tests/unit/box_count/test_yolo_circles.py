@@ -49,7 +49,7 @@ def test_no_grid_still_reports_the_capacitors_yolo_counted():
     import numpy as np
     from types import SimpleNamespace
     from app.inspections.box_count.config import BoxCountSettings, load_box_thresholds
-    from app.inspections.box_count.engine import BoxCountEngine
+    from app.inspections.box_count.engine_v1 import BoxCountEngine
 
     def body(x):
         mask = np.zeros((480, 640), bool)

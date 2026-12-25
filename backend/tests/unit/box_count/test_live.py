@@ -5,7 +5,7 @@ import pytest
 
 from app.core.schemas import Status
 from app.inspections.box_count.config import BoxCountSettings, load_box_thresholds
-from app.inspections.box_count.engine import BoxCountEngine
+from app.inspections.box_count.engine_v1 import BoxCountEngine
 from app.inspections.box_count.live import LiveInspector, live_layout
 from tests.fakes import belt_video, box_scene_centred, on_belt
 

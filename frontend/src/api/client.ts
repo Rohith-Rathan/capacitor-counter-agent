@@ -41,6 +41,7 @@ export type BoxReasonCode =
   | "CELL_MISALIGNED"
   | "CELL_SIZE_ANOMALY"
   | "CELL_REVIEW"
+  | "COUNT_EXCESS"
   | "DETECTOR_DISAGREE"
   | "IMAGE_QUALITY"
   | "LOW_RESOLUTION"

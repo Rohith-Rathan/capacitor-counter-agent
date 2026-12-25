@@ -25,7 +25,7 @@ describe("BoxCountCard results", () => {
     expect(await screen.findByText("50 capacitors")).toBeInTheDocument();
     expect(screen.queryByTestId("command-panel")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /analyse image/i })).toBeDisabled();
-    expect(screen.getByText(/checks each of the 50 cells/i)).toBeInTheDocument();
+    expect(screen.getByText(/counts only those with a white, round cap/i)).toBeInTheDocument();
   });
 
   it("renders PASS with PROCEED, cell counts, reason and the simulation notice", async () => {

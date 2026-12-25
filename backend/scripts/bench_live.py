@@ -16,7 +16,7 @@ import numpy as np
 
 from app.core.schemas import Status
 from app.inspections.box_count.config import BoxCountSettings, load_box_thresholds
-from app.inspections.box_count.engine import BoxCountEngine
+from app.inspections.box_count.engine_v1 import BoxCountEngine
 from app.inspections.box_count.live import LiveInspector, live_layout
 from tests.fakes import BOX_PITCH, belt_video, box_scene_centred
 

@@ -5,7 +5,7 @@ import sys
 import pytest
 
 
-@pytest.mark.parametrize("engine", ["app.inspections.capacitor.engine", "app.inspections.box_count.engine"])
+@pytest.mark.parametrize("engine", ["app.inspections.capacitor.engine", "app.inspections.box_count.engine", "app.inspections.box_count.engine_v1"])
 def test_engine_import_pulls_no_web_upload_or_output_modules(engine):
     code = (
         f"import sys; import {engine}; "

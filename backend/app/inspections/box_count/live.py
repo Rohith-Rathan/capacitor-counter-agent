@@ -17,7 +17,7 @@ import numpy as np
 from app.core.image_input import ValidatedImage
 from app.core.schemas import BoxReasonCode as F
 from app.inspections.box_count.config import BoxThresholds
-from app.inspections.box_count.engine import BoxCountEngine
+from app.inspections.box_count.engine_v1 import BoxCountEngine
 from app.inspections.box_count.grid_segmenter import Grid, GridLayout
 from app.inspections.box_count.locate import locate_boxes, rectify, tops_extent_cells
 from app.inspections.box_count.temporal import TrackVerdict, aggregate
